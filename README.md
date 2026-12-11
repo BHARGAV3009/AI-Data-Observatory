@@ -1,6 +1,31 @@
 # AI Data Observatory (AIDO)
 
-AIDO is a portfolio project for CSV data profiling and observability. The current working slice lets a user create an account, upload a CSV, persist its profile, inspect data-quality checks, explore a preview, and download a JSON report.
+AIDO is a full-stack data observability project for exploring CSV datasets. It combines a React web app, a Node.js/Express API, MongoDB persistence, and Python machine-learning services in one repository. Run the app locally without Docker by starting the API, frontend, and AIDO-ML service in separate terminals.
+
+Upload a dataset to get a profile, data-quality checks, exploratory anomaly results, numeric summaries, and—when the file contains a supported time series—a simple forecast. A separate fraud-review workflow can score compatible transaction data with the AIDO-ML model. These tools help users find patterns and decide what to investigate; they do not establish that data is accurate or make financial decisions.
+
+## What AIDO provides
+
+| Feature | What it tells the user |
+|---|---|
+| Dataset profile | Row and column counts, inferred types, a preview, and a downloadable JSON report. |
+| Data quality | Missing cells, exact duplicate rows, and explainable structural checks. |
+| Anomaly scan | Records that an Isolation Forest considers unusual in the selected dataset. |
+| Analytics and questions | Numeric summaries and answers to supported questions about the uploaded dataset, calculated locally. |
+| Forecasting | A basic numeric trend forecast with chronological holdout error compared with a last-value baseline. |
+| Fraud review | Transaction rows flagged by the separately trained AIDO-ML model, with model scores and saved scan history. |
+| Accounts and reports | Sign-in, owner-scoped dataset history, saved analysis runs, profile settings, and JSON reports. |
+
+## Repository layout
+
+```text
+client/       React + Vite frontend
+server/       Express API, MongoDB models, CSV handling, and Python worker integration
+ml/           Python preprocessing and per-dataset anomaly scanning
+AIDO-ML/      Fraud-model training, evaluation, and HTTP inference service
+examples/     Synthetic CSVs for trying the analysis workflows
+scripts/      Local verification and fraud integration smoke-check scripts
+```
 
 ## Current state
 
@@ -16,15 +41,15 @@ Implemented in this repository:
 - Profile settings for the signed-in account.
 - The `AIDO-ML` subproject trains and serves a supervised fraud-review model. In direct local development, the API calls it at `127.0.0.1:8001` and persists owner-scoped review summaries.
 
-Generative natural-language assistance, production model registry/monitoring, and production deployment are not implemented. The fraud classifier is trained on one historical Kaggle dataset and is not a general-purpose detector for arbitrary financial data. The forecast is an exploratory linear baseline, not a validated business forecast. Structural profiling does not establish business accuracy or validity.
+The natural-language question feature uses local, supported dataset facts; it is not a generative AI assistant. Production model registry/monitoring and deployment operations are not implemented. The fraud classifier is trained on one historical Kaggle dataset and is not a general-purpose detector for arbitrary financial data. The forecast is an exploratory linear baseline, not a validated business forecast. Structural profiling does not establish business accuracy or validity.
 
 ## Run locally without Docker
 
-Run the API, web app, and AIDO-ML service directly in separate PowerShell windows. You need Node.js 20.19+ (or 22.12+), Python, and a reachable MongoDB database. For an entirely local stack, install [MongoDB Community Server for Windows](https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-windows/) as a Windows service; alternatively, use an Atlas URI whose network access list allows this computer. The app services themselves run on your computer. The `AIDO-ML` subproject and its trained artifact are required for fraud detection.
+Run the API, web app, and AIDO-ML service directly in separate PowerShell windows. You need Node.js 20.19+ (or 22.12+), Python 3.12+, and a reachable MongoDB database. For an entirely local stack, install [MongoDB Community Server for Windows](https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-windows/) as a Windows service; alternatively, use an Atlas URI whose network access list allows this computer. The `AIDO-ML` folder is part of this repository. Its trained artifact is required for fraud detection; the artifact and private training dataset are intentionally excluded from Git.
 
 ### 1. Configure the API
 
-From the AIDO repository root, install/start the native MongoDB service. Create `server/.env.local` if needed, set a JWT secret of at least 32 characters, and use `MONGO_URI=mongodb://127.0.0.1:27017/aido`. This local override takes precedence over `server/.env`, preserving any existing Atlas settings there. The current Atlas URI is not reachable from this machine until its IP is allowed in Atlas.
+From the AIDO repository root, install/start MongoDB. Create `server/.env.local` if needed, set a unique `JWT_SECRET` of at least 32 characters, and use `MONGO_URI=mongodb://127.0.0.1:27017/aido` for a local MongoDB service. This local override takes precedence over `server/.env`. The provided example also configures the Python interpreter path and fraud service URL; adjust `ML_PYTHON` if your virtual environment is elsewhere. Keep real credentials in the ignored `.env.local` file and never commit them.
 
 ```powershell
 if (-not (Test-Path server/.env.local)) { Copy-Item server/.env.example server/.env.local }
@@ -40,7 +65,7 @@ python -m pip install -r requirements.txt
 python -m pip install -r service-requirements.txt
 ```
 
-Make sure `AIDO-ML/artifacts/fraud_model.joblib` exists. If it does not, provide the private Kaggle dataset at `AIDO-ML/data/creditcard.csv` and run `python train_model.py` from AIDO-ML.
+Make sure `AIDO-ML/artifacts/fraud_model.joblib` exists. On a fresh clone, it will not be present. To enable fraud detection, obtain the private Kaggle dataset separately, place it at `AIDO-ML/data/creditcard.csv`, and run `python train_model.py` from the AIDO-ML folder. The generated artifact is local-only and ignored by Git. Other app features can run without it.
 
 ### 2. Start AIDO-ML
 
