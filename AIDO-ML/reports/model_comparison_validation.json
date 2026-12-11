@@ -1,0 +1,88 @@
+{
+  "selection_metric": "validation average precision; tie-break by validation F1",
+  "test_partition_used": false,
+  "partitions": {
+    "train": {
+      "records": 170884,
+      "fraction": 0.5999992977700689,
+      "class_counts": {
+        "0": 170589,
+        "1": 295
+      }
+    },
+    "validation": {
+      "records": 56961,
+      "fraction": 0.1999985955401377,
+      "class_counts": {
+        "0": 56863,
+        "1": 98
+      }
+    },
+    "test": {
+      "records": 56962,
+      "fraction": 0.20000210668979343,
+      "class_counts": {
+        "0": 56863,
+        "1": 99
+      }
+    }
+  },
+  "experiments": [
+    {
+      "model": "IsolationForest",
+      "n_estimators": 200,
+      "contamination": "auto",
+      "random_state": 42,
+      "validation_threshold": -0.1601215317834994,
+      "validation_metrics": {
+        "records": 56961,
+        "fraud_count": 98,
+        "predicted_fraud_count": 92,
+        "precision": 0.29347826086956524,
+        "recall": 0.2755102040816326,
+        "f1": 0.28421052631578947,
+        "confusion_matrix": [
+          [
+            56798,
+            65
+          ],
+          [
+            71,
+            27
+          ]
+        ],
+        "roc_auc": 0.9495608313142185,
+        "average_precision": 0.1439120341815911
+      }
+    },
+    {
+      "model": "IsolationForest",
+      "n_estimators": 100,
+      "contamination": "auto",
+      "random_state": 42,
+      "validation_threshold": -0.1562043725351033,
+      "validation_metrics": {
+        "records": 56961,
+        "fraud_count": 98,
+        "predicted_fraud_count": 115,
+        "precision": 0.22608695652173913,
+        "recall": 0.2653061224489796,
+        "f1": 0.24413145539906103,
+        "confusion_matrix": [
+          [
+            56774,
+            89
+          ],
+          [
+            72,
+            26
+          ]
+        ],
+        "roc_auc": 0.9523464381092113,
+        "average_precision": 0.11370282462754704
+      }
+    }
+  ],
+  "selected_validation_candidate": 200,
+  "caveat": "Validation comparison only; a separate final test evaluation is required before performance claims."
+}

@@ -1,6 +1,5 @@
-import { useState } from 'react';
-import { useAuth } from '../../context/AuthContext';
-import { useTheme } from '../../context/ThemeContext';
+import { useAuth } from '../../hooks/useAuth';
+import { useTheme } from '../../hooks/useTheme';
 import SearchBar from '../common/SearchBar';
 import { IoNotificationsOutline, IoMoonOutline, IoSunnyOutline, IoMenuOutline } from 'react-icons/io5';
 
@@ -26,7 +25,9 @@ const Navbar = ({ toggleSidebar }) => {
         <button 
           onClick={toggleTheme}
           className="text-gray-500 hover:text-gray-700 focus:outline-none p-2 rounded-full hover:bg-gray-100 transition-colors cursor-pointer"
-          title="Toggle Dark Mode"
+          title={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+          aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+          aria-pressed={isDarkMode}
         >
           {isDarkMode ? <IoSunnyOutline size={20} /> : <IoMoonOutline size={20} />}
         </button>

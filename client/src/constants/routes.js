@@ -7,6 +7,7 @@ export const ROUTES = {
   ANALYTICS: '/analytics',
   FORECASTING: '/forecasting',
   AI_INSIGHTS: '/ai-insights',
+  FRAUD_DETECTION: '/fraud-detection',
   REPORTS: '/reports',
   SETTINGS: '/settings'
 };

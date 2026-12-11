@@ -1,0 +1,82 @@
+{
+  "dataset": "Kaggle credit-card fraud dataset",
+  "model": "IsolationForest",
+  "model_parameters": {
+    "n_estimators": 200,
+    "contamination": "auto",
+    "random_state": 42
+  },
+  "training_genuine_rows": 170589,
+  "partitions": {
+    "train": {
+      "records": 170884,
+      "fraction": 0.5999992977700689,
+      "class_counts": {
+        "0": 170589,
+        "1": 295
+      }
+    },
+    "validation": {
+      "records": 56961,
+      "fraction": 0.1999985955401377,
+      "class_counts": {
+        "0": 56863,
+        "1": 98
+      }
+    },
+    "test": {
+      "records": 56962,
+      "fraction": 0.20000210668979343,
+      "class_counts": {
+        "0": 56863,
+        "1": 99
+      }
+    }
+  },
+  "threshold": {
+    "value": -0.1601215317834994,
+    "selection": "maximize validation F1; tie-break by precision then fewer alerts",
+    "test_labels_used_for_selection": false
+  },
+  "validation_metrics": {
+    "records": 56961,
+    "fraud_count": 98,
+    "predicted_fraud_count": 92,
+    "precision": 0.29347826086956524,
+    "recall": 0.2755102040816326,
+    "f1": 0.28421052631578947,
+    "confusion_matrix": [
+      [
+        56798,
+        65
+      ],
+      [
+        71,
+        27
+      ]
+    ],
+    "roc_auc": 0.9495608313142185,
+    "average_precision": 0.1439120341815911
+  },
+  "test_metrics": {
+    "records": 56962,
+    "fraud_count": 99,
+    "predicted_fraud_count": 82,
+    "precision": 0.25609756097560976,
+    "recall": 0.21212121212121213,
+    "f1": 0.23204419889502761,
+    "confusion_matrix": [
+      [
+        56802,
+        61
+      ],
+      [
+        78,
+        21
+      ]
+    ],
+    "roc_auc": 0.9565745206847506,
+    "average_precision": 0.11794616739032816
+  },
+  "limitation": "Historical benchmark results do not establish live fraud-detection performance."
+}

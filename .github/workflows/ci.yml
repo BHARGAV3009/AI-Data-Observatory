@@ -1,0 +1,46 @@
+name: AIDO checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install app dependencies
+        run: |
+          cd server && npm ci
+          cd ../client && npm ci
+          python -m pip install -r ../ml/requirements.txt
+
+      - name: Test API and Python worker
+        env:
+          ML_PYTHON: python
+        run: cd server && npm test
+
+      - name: Lint and build frontend
+        run: |
+          cd client
+          npm run lint
+          npm run build
+
+      - name: Test Python worker
+        run: cd ml && python -m unittest test_anomaly_scan.py

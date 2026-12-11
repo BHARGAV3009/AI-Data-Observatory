@@ -9,7 +9,7 @@ const Card = ({
 }) => {
   return (
     <div 
-      className={`bg-white rounded-xl shadow-[0_2px_10px_rgba(0,0,0,0.08)] overflow-hidden ${className}`}
+      className={`aido-card rounded-xl overflow-hidden ${className}`}
       {...props}
     >
       {(title || subtitle || headerAction) && (

@@ -1,370 +1,151 @@
 # AI Data Observatory (AIDO)
 
-> **An Intelligent Platform for Enterprise Data Observability, Analytics, and Decision Intelligence**
+AIDO is a portfolio project for CSV data profiling and observability. The current working slice lets a user create an account, upload a CSV, persist its profile, inspect data-quality checks, explore a preview, and download a JSON report.
 
-AI Data Observatory (AIDO) is a personal portfolio project focused on building an intelligent platform for monitoring, analyzing, and understanding enterprise data.
+## Current state
 
-The long-term goal is to combine **Data Engineering, Data Science, Machine Learning, Artificial Intelligence, and MLOps** into a unified platform.
+Implemented in this repository:
 
-> 🚧 **Project Status: Phase 2 — Dashboard Foundation Completed**
+- React/Vite application shell and protected routes.
+- Express API with MongoDB persistence, account registration/login, and HTTP-only signed session cookies.
+- CSV upload (10 MB limit), schema validation, preview, inferred column types, missing-cell checks, exact duplicate-row checks, dashboard summary, and JSON report.
+- Explainable deterministic data-quality findings and per-dataset Isolation Forest scans through the Python worker.
+- Local natural-language questions about saved row/column counts, missing values, duplicates, and numeric summaries; dataset contents are not sent to a remote model.
+- A simple linear-trend forecast with a chronological holdout MAE compared against a last-value baseline; saved scan and forecast runs are persisted in MongoDB.
+- A Fraud Detection page connected to the AIDO-ML HistGradientBoosting service. It scores compatible `V1`–`V28`/`Amount` CSV data, ignores `Time` and `Class` during inference, and saves flagged row numbers and uncalibrated model scores for review.
+- Profile settings for the signed-in account.
+- The `AIDO-ML` subproject trains and serves a supervised fraud-review model. In direct local development, the API calls it at `127.0.0.1:8001` and persists owner-scoped review summaries.
 
----
+Generative natural-language assistance, production model registry/monitoring, and production deployment are not implemented. The fraud classifier is trained on one historical Kaggle dataset and is not a general-purpose detector for arbitrary financial data. The forecast is an exploratory linear baseline, not a validated business forecast. Structural profiling does not establish business accuracy or validity.
 
-## 📌 Phase 1 — Foundation
+## Run locally without Docker
 
-Phase 1 established the core frontend application foundation, navigation architecture, authentication flow, protected routes, and reusable UI structure.
+Run the API, web app, and AIDO-ML service directly in separate PowerShell windows. You need Node.js 20.19+ (or 22.12+), Python, and a reachable MongoDB database. For an entirely local stack, install [MongoDB Community Server for Windows](https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-windows/) as a Windows service; alternatively, use an Atlas URI whose network access list allows this computer. The app services themselves run on your computer. The `AIDO-ML` subproject and its trained artifact are required for fraud detection.
 
-### ✅ Application Foundation
+### 1. Configure the API
 
-- React + Vite project setup
-- Component-based architecture
-- Reusable UI components
-- React Router configuration
-- Centralized route constants
+From the AIDO repository root, install/start the native MongoDB service. Create `server/.env.local` if needed, set a JWT secret of at least 32 characters, and use `MONGO_URI=mongodb://127.0.0.1:27017/aido`. This local override takes precedence over `server/.env`, preserving any existing Atlas settings there. The current Atlas URI is not reachable from this machine until its IP is allowed in Atlas.
 
-### 🔐 Authentication
-
-- Login page
-- Authentication Context
-- Protected routes
-- Authentication state handling
-- Redirect to login for unauthenticated users
-- Mock authentication flow
-
-> **Note:** Authentication is currently mock-based. Real backend authentication and token validation will be implemented in a future phase.
-
-### 🧩 Application Layout
-
-- Responsive sidebar
-- Navigation structure
-- Page container
-- Protected application layout
-- Dashboard foundation
-
-### 📄 Application Pages
-
-- Intro / Landing Page
-- Login Page
-- Dashboard
-- Upload Data placeholder
-- Data Quality placeholder
-- Analytics placeholder
-- Forecasting placeholder
-- AI Insights placeholder
-- Reports placeholder
-- Settings placeholder
-
----
-
-## 🚀 Phase 2 — Dashboard Foundation
-
-Phase 2 transforms the initial dashboard structure into a professional enterprise data observability dashboard.
-
-The dashboard currently uses **mock data** to demonstrate how enterprise datasets, data-quality metrics, system activity, and platform actions will be presented.
-
-### ✅ Implemented
-
-- KPI summary cards
-- Data quality overview
-- Dataset overview table
-- Recent activity monitoring
-- Quick actions
-- Componentized dashboard architecture
-- Mock data integration
-- Responsive dashboard foundation
-- Preparation for future API integration
-
-### 📊 Dashboard Sections
-
-The dashboard currently includes:
-
-- **KPI Summary**
-  - Total Datasets
-  - Data Quality Score
-  - Active Data Sources
-  - Data Issues
-
-- **Data Quality Overview**
-  - Overall Quality
-  - Completeness
-  - Accuracy
-  - Consistency
-  - Validity
-
-- **Dataset Overview**
-  - Dataset name
-  - Data source
-  - Number of records
-  - Quality score
-  - Last updated
-  - Status
-
-- **Recent Activity**
-  - Dataset uploads
-  - Data-quality checks
-  - Data-quality issues
-  - Dataset updates
-  - Report generation
-
-- **Quick Actions**
-  - Upload Data
-  - Analytics
-  - Reports
-
-> **Note:** Dashboard metrics and dataset information are currently demonstration data and are not connected to a backend yet.
-
----
-
-## 🏗️ Current Architecture
-
-```text
-AI-Data-Observatory/
-
-├── client/
-│   ├── public/
-│   │
-│   └── src/
-│       ├── assets/
-│       │
-│       ├── components/
-│       │   ├── common/
-│       │   ├── layout/
-│       │   └── dashboard/
-│       │       ├── mockData.js
-│       │       ├── KPICard.jsx
-│       │       ├── KPIGrid.jsx
-│       │       ├── QualityOverview.jsx
-│       │       ├── DatasetTable.jsx
-│       │       ├── RecentActivity.jsx
-│       │       └── QuickActions.jsx
-│       │
-│       ├── context/
-│       ├── hooks/
-│       ├── pages/
-│       ├── routes/
-│       ├── services/
-│       ├── api/
-│       ├── utils/
-│       ├── constants/
-│       ├── styles/
-│       ├── App.jsx
-│       └── main.jsx
-│
-├── README.md
-└── .gitignore
+```powershell
+if (-not (Test-Path server/.env.local)) { Copy-Item server/.env.example server/.env.local }
 ```
 
----
+The Windows `ML_PYTHON` setting points to the AIDO-ML virtual environment for anomaly scans. Set up that environment if necessary (run this from the AIDO repository root):
 
-## 🛠️ Current Technology Stack
-
-### Frontend
-
-* React
-* Vite
-* React Router
-* Tailwind CSS
-* JavaScript
-* React Hooks
-* Context API
-
-### Development Tools
-
-* Git
-* GitHub
-* VS Code
-
----
-
-## 🔐 Authentication Flow
-
-The current application uses a protected-route structure.
-
-```text
-User
- │
- ▼
-Login
- │
- ▼
-Authentication Context
- │
- ├── Not Authenticated
- │        │
- │        ▼
- │      Login
- │
- └── Authenticated
-          │
-          ▼
-    Protected Routes
-          │
-          ▼
-       Dashboard
+```powershell
+cd .\AIDO-ML
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pip install -r service-requirements.txt
 ```
 
----
+Make sure `AIDO-ML/artifacts/fraud_model.joblib` exists. If it does not, provide the private Kaggle dataset at `AIDO-ML/data/creditcard.csv` and run `python train_model.py` from AIDO-ML.
 
-## 🧭 Application Routes
+### 2. Start AIDO-ML
 
-| Route           | Page         | Status         |
-| --------------- | ------------ | -------------- |
-| `/`             | Intro        | ✅ Implemented  |
-| `/login`        | Login        | ✅ Implemented  |
-| `/dashboard`    | Dashboard    | ✅ Dashboard Foundation   |
-| `/upload`       | Upload Data  | 🚧 Placeholder |
-| `/data-quality` | Data Quality | 🚧 Placeholder |
-| `/analytics`    | Analytics    | 🚧 Placeholder |
-| `/forecasting`  | Forecasting  | 🚧 Placeholder |
-| `/ai-insights`  | AI Insights  | 🚧 Placeholder |
-| `/reports`      | Reports      | 🚧 Placeholder |
-| `/settings`     | Settings     | 🚧 Placeholder |
+In one PowerShell window, starting from the AIDO repository root:
 
----
-
-## 🎯 Project Direction
-
-The application will gradually evolve from the current frontend foundation into an intelligent enterprise data platform.
-
-Planned modules include:
-
-```text
-Data Sources
-     ↓
-Data Ingestion
-     ↓
-Data Validation
-     ↓
-Data Quality Monitoring
-     ↓
-Data Processing
-     ↓
-Analytics
-     ↓
-Anomaly Detection
-     ↓
-Forecasting
-     ↓
-AI Insights
-     ↓
-Decision Support
-     ↓
-MLOps & Monitoring
+```powershell
+cd .\AIDO-ML
+New-Item -ItemType Directory -Force ..\server\uploads | Out-Null
+$env:AIDO_UPLOADS_DIR = (Resolve-Path ..\server\uploads).Path
+.\.venv\Scripts\Activate.ps1
+uvicorn service.app:app --host 127.0.0.1 --port 8001
 ```
 
-These capabilities are planned for future phases and are not yet fully implemented.
+### 3. Start the API
 
----
+In another window:
 
-## 📚 Learning Objectives
+```powershell
+cd .\server
+npm install
+node server.js
+```
 
-This project is also being developed as a practical learning experience covering:
+Check `http://localhost:5000/api/health`; it should return `status: ok` when MongoDB is reachable.
 
-* JavaScript
-* React
-* REST APIs
-* Python
-* SQL
-* Data Processing
-* Statistics
-* Data Visualization 
-* Machine Learning
-* Artificial Intelligence
-* AI Engineering
-* MLOps
+### 4. Start the web app
 
-Each technology will be integrated progressively as the corresponding project phase is developed.
+In a third window:
 
----
+```powershell
+cd .\client
+npm install
+npm run dev
+```
 
-## 🚧 Development Roadmap
+Open `http://localhost:5173`. Vite forwards `/api` requests to the local API. Keep all three app terminals running. Without AIDO-ML, other pages work, but fraud detection reports that its model service is unavailable.
 
-### Phase 1 — Foundation
+## Optional Docker setup
 
-* [x] Project setup
-* [x] Intro page
-* [x] Login page
-* [x] React routing
-* [x] Protected routes
-* [x] Authentication Context
-* [x] Application layout
-* [x] Sidebar navigation
-* [x] Initial page structure
+Requirements for the optional container stack: Docker Desktop with Compose. Before first startup, train the fraud model from the private Kaggle file as shown below. The Compose stack is intended for local evaluation; production still needs HTTPS termination, managed credentials, private storage, and operational controls.
 
-### Phase 2 — Dashboard Foundation
+### Run the full application in containers
 
-- [x] KPI summary cards
-- [x] Data quality overview
-- [x] Dataset overview table
-- [x] Recent activity monitoring
-- [x] Quick actions
-- [x] Componentized dashboard architecture
-- [x] Mock data integration
-- [x] Responsive dashboard foundation
-- [x] Preparation for future API integration
+From the repository root, create a local environment file, replace the placeholder with a random secret of at least 32 characters, then build and start the stack:
 
-### Phase 3 — Data Engineering
+```powershell
+Copy-Item .env.example .env
+# Edit .env and set JWT_SECRET to a unique random value of at least 32 characters.
+cd .\AIDO-ML
+python -m pip install -r service-requirements.txt
+python train_model.py
+cd ..
+docker compose up --build
+```
 
-* [ ] Backend API
-* [ ] Database integration
-* [ ] CSV upload
-* [ ] Excel upload
-* [ ] Dataset preview
-* [ ] Data ingestion
-* [ ] Data preprocessing
-* [ ] Data validation
-* [ ] Real data-quality calculations
+Open `http://localhost:8080`. The web container serves the React app and proxies `/api` to Express. The internal AIDO-ML service loads the artifact from `AIDO-ML/artifacts`; MongoDB and uploaded CSVs use named Docker volumes. The ML service is not published on a host port. The database port is bound to localhost for local development. Stop the stack with `docker compose down`; data volumes are retained. Remove them only when you intend to erase local data: `docker compose down -v`.
 
-### Phase 4 — Machine Learning
+For a dataset large enough to exercise forecasting and anomaly scans, upload [`examples/forecast_anomaly_demo.csv`](examples/forecast_anomaly_demo.csv). It contains 24 monthly records, numeric measures, and one intentionally extreme month for exploratory outlier review.
 
-* [ ] Exploratory data analysis
-* [ ] Anomaly detection
-* [ ] Forecasting
-* [ ] Model training
-* [ ] Model evaluation
-* [ ] Model management
+For a fraud-scoring workflow demo, upload [`examples/fraud_detection_dummy.csv`](examples/fraud_detection_dummy.csv). It contains 100 fictional rows with the model's required features and 20 deliberately extreme synthetic rows. It is schema/integration test data, not representative transaction data or model-performance evidence. Regenerate it with `python examples/generate_fraud_detection_dummy.py`.
 
-### Phase 5 — AI Insights
+The local container stack has been built and smoke-tested, including the MongoDB-backed application workflow. This setup is for local evaluation; it does not include production deployment or operations.
 
-* [ ] Automated insights
-* [ ] Explainable recommendations
-* [ ] Natural-language data queries
-* [ ] Decision support
-* [ ] AI-assisted reporting
+### Fraud model integration
 
-### Phase 6 — MLOps
+The Fraud Detection page calls the separate AIDO-ML service after the API confirms dataset ownership. Upload only a CSV with the trained model's required `V1`–`V28` and `Amount` features; an optional `Time` column and any `Class` label are excluded from scoring. Blank/non-numeric features are rejected and each scan is limited to 20,000 rows. Saved scans contain only summary metrics and flagged row numbers/scores. Scores are not calibrated probabilities and flags are review candidates, not fraud decisions.
 
-* [ ] Model tracking
-* [ ] Model versioning
-* [ ] Model monitoring
-* [ ] Model deployment
-* [ ] Containerization
-* [ ] Deployment automation
+## API outline
 
----
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | API and database readiness |
+| `POST` | `/api/auth/register` | Create account and session |
+| `POST` | `/api/auth/login` | Sign in |
+| `POST` | `/api/auth/logout` | Clear session |
+| `GET` | `/api/auth/me` | Restore current session |
+| `PATCH` | `/api/auth/me` | Update profile name |
+| `POST` | `/api/datasets` | Upload `text/csv` with `X-File-Name` header |
+| `GET` | `/api/datasets` | List the signed-in user's datasets |
+| `GET` | `/api/datasets/:id` | Read one dataset profile and preview |
+| `GET` | `/api/datasets/:id/report` | Read its JSON report |
+| `POST` | `/api/datasets/:id/questions` | Answer supported profile/statistic questions locally |
+| `POST` | `/api/datasets/:id/anomalies` | Run and persist an exploratory Isolation Forest scan |
+| `GET` | `/api/datasets/:id/anomalies` | Read saved scans for a dataset |
+| `POST` | `/api/datasets/:id/forecasts` | Fit a trend on a CSV time series, report holdout MAE, persist forecast |
+| `GET` | `/api/datasets/:id/forecasts` | Read saved forecasts for a dataset |
+| `POST` | `/api/datasets/:id/fraud-scans` | Score an owned compatible CSV through the AIDO-ML service and save a review summary |
+| `GET` | `/api/datasets/:id/fraud-scans` | Read saved fraud review scans for a dataset |
+| `GET` | `/api/ml/fraud/status` | Read authenticated AIDO-ML service readiness and required features |
+| `GET` | `/api/datasets/dashboard/summary` | Dashboard metrics |
 
-## 📈 Current Status
+Uploaded CSV files are stored under `server/uploads`; dataset metadata and profiles are stored in MongoDB. The local uploads directory is ignored by Git. Production should move file storage to private object storage, add upload scanning/retention controls, enforce TLS, and use managed secrets/database credentials.
 
-**Phase 1 — Foundation:** ✅ Completed
+## Checks
 
-**Phase 2 — Dashboard Foundation:** ✅ Completed
+```powershell
+cd server
+npm test
+cd ..\client
+npm run lint
+npm run build
+```
 
-**Phase 3 — Data Engineering:** 🚧 Planned
+For the complete local verification sequence (API tests, client lint/build, AIDO-ML unit tests, compile checks, and Compose validation), run `.\scripts\verify-local.ps1` from the repository root. It uses the AIDO-ML virtual environment under this repository. To produce the chronological fraud evaluation report, run `python evaluate_temporal.py` from `AIDO-ML`; the private Kaggle dataset must be present in `AIDO-ML\data\creditcard.csv`.
 
-The project currently provides the frontend foundation and dashboard required for building the remaining AIDO modules.
+With the Docker stack running, `.\scripts\smoke-fraud.ps1` exercises model readiness, account registration, synthetic fixture upload, fraud scoring, saved history, and cross-account denial through the web/API. It creates two local test accounts and leaves their test dataset and scan record in MongoDB.
 
-Development will continue incrementally, with each phase adding a functional part of the AIDO platform.
-
----
-
-## 👨‍💻 Project Type
-
-**Personal Portfolio Project**
-
-**Domain:** Artificial Intelligence / Machine Learning / Data Engineering
-
-**Project:** AI Data Observatory (AIDO)
-
-The project is being developed as a practical demonstration of building an end-to-end intelligent data platform.
-
----
+The integrated AIDO-ML subproject uses its own `.venv`; see `AIDO-ML/README.md` for the fraud experiment and verification commands.

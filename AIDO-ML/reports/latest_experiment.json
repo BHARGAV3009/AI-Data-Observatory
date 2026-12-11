@@ -1,0 +1,146 @@
+{
+  "dataset": "Kaggle credit-card fraud dataset",
+  "feature_columns": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "Amount"
+  ],
+  "excluded_columns": [
+    "Time",
+    "Class"
+  ],
+  "model_version": "fraud-v1",
+  "selected_model": "balanced_hist_gradient_boosting",
+  "selection_metric": "validation average precision; tie-break by validation F1",
+  "threshold": {
+    "value": 0.9371310130463169,
+    "score_type": "uncalibrated positive-class model score",
+    "selection": "maximize validation F1; tie-break by precision then fewer alerts",
+    "test_labels_used_for_selection": false
+  },
+  "partitions": {
+    "train": {
+      "records": 170884,
+      "fraction": 0.5999992977700689,
+      "class_counts": {
+        "0": 170589,
+        "1": 295
+      }
+    },
+    "validation": {
+      "records": 56961,
+      "fraction": 0.1999985955401377,
+      "class_counts": {
+        "0": 56863,
+        "1": 98
+      }
+    },
+    "test": {
+      "records": 56962,
+      "fraction": 0.20000210668979343,
+      "class_counts": {
+        "0": 56863,
+        "1": 99
+      }
+    }
+  },
+  "validation_comparison": [
+    {
+      "model": "balanced_hist_gradient_boosting",
+      "selection_metric": "validation average precision; tie-break by validation F1",
+      "validation_threshold": 0.9371310130463169,
+      "validation_metrics": {
+        "records": 56961,
+        "fraud_count": 98,
+        "predicted_fraud_count": 98,
+        "precision": 0.8367346938775511,
+        "recall": 0.8367346938775511,
+        "f1": 0.8367346938775511,
+        "confusion_matrix": [
+          [
+            56847,
+            16
+          ],
+          [
+            16,
+            82
+          ]
+        ],
+        "roc_auc": 0.9648723372717886,
+        "average_precision": 0.7701621005438964
+      }
+    },
+    {
+      "model": "balanced_logistic_regression",
+      "selection_metric": "validation average precision; tie-break by validation F1",
+      "validation_threshold": 0.9999998133165221,
+      "validation_metrics": {
+        "records": 56961,
+        "fraud_count": 98,
+        "predicted_fraud_count": 92,
+        "precision": 0.8478260869565217,
+        "recall": 0.7959183673469388,
+        "f1": 0.8210526315789474,
+        "confusion_matrix": [
+          [
+            56849,
+            14
+          ],
+          [
+            20,
+            78
+          ]
+        ],
+        "roc_auc": 0.9788406578360377,
+        "average_precision": 0.7355605859783033
+      }
+    }
+  ],
+  "test_metrics": {
+    "records": 56962,
+    "fraud_count": 99,
+    "predicted_fraud_count": 98,
+    "precision": 0.826530612244898,
+    "recall": 0.8181818181818182,
+    "f1": 0.8223350253807107,
+    "confusion_matrix": [
+      [
+        56846,
+        17
+      ],
+      [
+        18,
+        81
+      ]
+    ],
+    "roc_auc": 0.9455136455030939,
+    "average_precision": 0.7486087592227195
+  },
+  "caveat": "Historical benchmark results do not establish live fraud-detection performance. Scores are not calibrated probabilities and flags require human review."
+}

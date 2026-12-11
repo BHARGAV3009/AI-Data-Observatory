@@ -1,23 +1,12 @@
 import { Navigate, Outlet } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 import { ROUTES } from '../../constants/routes';
 import Loader from '../common/Loader';
-import { useEffect, useState } from 'react';
 
 const ProtectedRoute = () => {
-  const { isAuthenticated } = useAuth();
-  const [isChecking, setIsChecking] = useState(true);
+  const { user, isLoading } = useAuth();
 
-  useEffect(() => {
-    // Simulate a brief check for token validity if needed
-    // In a real app, you might verify the token with the backend here
-    const timer = setTimeout(() => {
-      setIsChecking(false);
-    }, 100);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (isChecking) {
+  if (isLoading) {
     return (
       <div className="h-screen w-full flex items-center justify-center bg-[var(--color-background)]">
         <Loader size="lg" />
@@ -25,7 +14,7 @@ const ProtectedRoute = () => {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!user) {
     return <Navigate to={ROUTES.LOGIN} replace />;
   }
 

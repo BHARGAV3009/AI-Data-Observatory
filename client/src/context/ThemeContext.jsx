@@ -1,34 +1,39 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { useState, useLayoutEffect } from 'react';
+import { ThemeContext } from './theme-context';
 
-const ThemeContext = createContext(null);
+const THEME_STORAGE_KEY = 'aido-theme';
+
+const readInitialTheme = () => {
+  try {
+    const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (storedTheme === 'dark') return true;
+    if (storedTheme === 'light') return false;
+  } catch {
+    // Continue with the operating-system preference if storage is unavailable.
+  }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+};
 
 export const ThemeProvider = ({ children }) => {
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(readInitialTheme);
 
-  // Placeholder for future dark mode implementation
-  useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', isDarkMode);
+    root.dataset.theme = isDarkMode ? 'dark' : 'light';
+    root.style.colorScheme = isDarkMode ? 'dark' : 'light';
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, isDarkMode ? 'dark' : 'light');
+    } catch {
+      // Theme still works for this session when storage is unavailable.
     }
   }, [isDarkMode]);
 
-  const toggleTheme = () => {
-    setIsDarkMode(!isDarkMode);
-  };
+  const toggleTheme = () => setIsDarkMode((current) => !current);
 
   return (
     <ThemeContext.Provider value={{ isDarkMode, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );
-};
-
-export const useTheme = () => {
-  const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
-  }
-  return context;
 };

@@ -1,0 +1,83 @@
+{
+  "selection_metric": "validation average precision; tie-break by validation F1",
+  "test_partition_used": false,
+  "partitions": {
+    "train": {
+      "records": 170884,
+      "fraction": 0.5999992977700689,
+      "class_counts": {
+        "0": 170589,
+        "1": 295
+      }
+    },
+    "validation": {
+      "records": 56961,
+      "fraction": 0.1999985955401377,
+      "class_counts": {
+        "0": 56863,
+        "1": 98
+      }
+    },
+    "test": {
+      "records": 56962,
+      "fraction": 0.20000210668979343,
+      "class_counts": {
+        "0": 56863,
+        "1": 99
+      }
+    }
+  },
+  "experiments": [
+    {
+      "model": "balanced_hist_gradient_boosting",
+      "selection_metric": "validation average precision; tie-break by validation F1",
+      "validation_threshold": 0.9371310130463169,
+      "validation_metrics": {
+        "records": 56961,
+        "fraud_count": 98,
+        "predicted_fraud_count": 98,
+        "precision": 0.8367346938775511,
+        "recall": 0.8367346938775511,
+        "f1": 0.8367346938775511,
+        "confusion_matrix": [
+          [
+            56847,
+            16
+          ],
+          [
+            16,
+            82
+          ]
+        ],
+        "roc_auc": 0.9648723372717886,
+        "average_precision": 0.7701621005438964
+      }
+    },
+    {
+      "model": "balanced_logistic_regression",
+      "selection_metric": "validation average precision; tie-break by validation F1",
+      "validation_threshold": 0.9999998133165221,
+      "validation_metrics": {
+        "records": 56961,
+        "fraud_count": 98,
+        "predicted_fraud_count": 92,
+        "precision": 0.8478260869565217,
+        "recall": 0.7959183673469388,
+        "f1": 0.8210526315789474,
+        "confusion_matrix": [
+          [
+            56849,
+            14
+          ],
+          [
+            20,
+            78
+          ]
+        ],
+        "roc_auc": 0.9788406578360377,
+        "average_precision": 0.7355605859783033
+      }
+    }
+  ],
+  "selected_model": "balanced_hist_gradient_boosting"
+}

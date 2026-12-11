@@ -1,0 +1,139 @@
+{
+  "dataset": "Kaggle credit-card fraud dataset",
+  "evaluation": "chronological timestamp-cut holdout; latest 20% is held out until final scoring",
+  "model": "balanced_hist_gradient_boosting",
+  "feature_columns": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "Amount"
+  ],
+  "threshold": {
+    "value": 0.9675757601757824,
+    "selection": "maximize validation F1; tie-break by precision then fewer alerts",
+    "test_labels_used_for_selection": false
+  },
+  "partitions": {
+    "train": {
+      "records": 170250,
+      "fraction": 0.597773228888335,
+      "class_counts": {
+        "0": 169890,
+        "1": 360
+      }
+    },
+    "validation": {
+      "records": 55350,
+      "fraction": 0.19434213344475382,
+      "class_counts": {
+        "0": 55293,
+        "1": 57
+      }
+    },
+    "test": {
+      "records": 55240,
+      "fraction": 0.19395590698262333,
+      "class_counts": {
+        "0": 55165,
+        "1": 75
+      }
+    }
+  },
+  "temporal_purge": {
+    "method": "chronological timestamp-cut 60/20/20 with ties grouped and cross-boundary duplicate-group purge",
+    "raw_records": {
+      "train": 170882,
+      "validation": 56963,
+      "test": 56962
+    },
+    "retained_records": {
+      "train": 170250,
+      "validation": 55350,
+      "test": 55240
+    },
+    "purged_records": 3967,
+    "purged_groups": 1224,
+    "time_ranges": {
+      "train": [
+        0.0,
+        120395.0
+      ],
+      "validation": [
+        120396.0,
+        145247.0
+      ],
+      "test": [
+        145248.0,
+        172792.0
+      ]
+    }
+  },
+  "validation_metrics": {
+    "records": 55350,
+    "fraud_count": 57,
+    "predicted_fraud_count": 44,
+    "precision": 0.9318181818181818,
+    "recall": 0.7192982456140351,
+    "f1": 0.8118811881188119,
+    "confusion_matrix": [
+      [
+        55290,
+        3
+      ],
+      [
+        16,
+        41
+      ]
+    ]
+  },
+  "test_metrics": {
+    "records": 55240,
+    "fraud_count": 75,
+    "predicted_fraud_count": 57,
+    "precision": 0.8771929824561403,
+    "recall": 0.6666666666666666,
+    "f1": 0.7575757575757576,
+    "confusion_matrix": [
+      [
+        55158,
+        7
+      ],
+      [
+        25,
+        50
+      ]
+    ],
+    "roc_auc": 0.9630230520559534,
+    "average_precision": 0.7515215976664471
+  },
+  "limitations": [
+    "This is a time-ordered holdout from the same historical dataset, not an independently sourced dataset.",
+    "Dataset Time ordering is not equivalent to validation on a live deployment period.",
+    "Scores are uncalibrated; metrics do not establish live fraud-detection performance."
+  ]
+}

@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../hooks/useAuth";
 import { ROUTES } from "../../constants/routes";
 import application_icon from "../../assets/application_icon.png";
 import {
@@ -13,6 +13,7 @@ import {
   IoSettingsOutline,
   IoLogOutOutline,
   IoCloseOutline,
+  IoCardOutline,
 } from "react-icons/io5";
 
 const Sidebar = ({ isOpen, toggleSidebar }) => {
@@ -48,6 +49,11 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
       name: "AI Insights",
       path: ROUTES.AI_INSIGHTS,
       icon: <IoBulbOutline size={20} />,
+    },
+    {
+      name: "Fraud Detection",
+      path: ROUTES.FRAUD_DETECTION,
+      icon: <IoCardOutline size={20} />,
     },
     {
       name: "Reports",

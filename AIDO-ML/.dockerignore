@@ -1,0 +1,6 @@
+.venv
+data
+reports
+artifacts
+__pycache__
+*.pyc

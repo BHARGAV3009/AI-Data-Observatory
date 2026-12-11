@@ -1,49 +1,40 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { ROUTES } from '../constants/routes';
-import Button from '../components/common/Button';
-import Input from '../components/common/Input';
-import Card from '../components/common/Card';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+import { ROUTES } from "../constants/routes";
+import Button from "../components/common/Button";
+import Input from "../components/common/Input";
+import Card from "../components/common/Card";
 import application_icon from "../assets/application_icon.png";
 
 const Login = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  
+
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, register } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     if (!email || !password) {
-      setError('Please fill in all fields');
+      setError("Please fill in all fields");
       return;
     }
 
     setIsLoading(true);
 
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Dummy validation
-      if (email === 'admin@aido.com' && password === 'admin') {
-        const fakeUser = { id: 1, name: 'Admin User', email: 'admin@aido.com' };
-        const fakeToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...';
-        
-        login(fakeUser, fakeToken);
-        navigate(ROUTES.DASHBOARD);
-      } else {
-        setError('Invalid email or password. Use admin@aido.com / admin');
-      }
-    } catch (err) {
-      setError('An error occurred during login');
+      if (isRegistering) await register({ name, email, password });
+      else await login({ email, password });
+      navigate(ROUTES.DASHBOARD);
+    } catch (requestError) {
+      setError(requestError.message || "Unable to sign in.");
     } finally {
       setIsLoading(false);
     }
@@ -52,25 +43,26 @@ const Login = () => {
   return (
     <div className="min-h-screen bg-[var(--color-background)] flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg flex items-center justify-center shadow-lg overflow-hidden">
-                      <img
-                        src={application_icon}
-                        alt="App Icon"
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <span className="font-semibold text-lg tracking-wide">AIDO</span>
-                  </div>
+        <div className="flex items-center justify-center gap-2">
+          <div className="w-8 h-8 bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg flex items-center justify-center shadow-lg overflow-hidden">
+            <img
+              src={application_icon}
+              alt="App Icon"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <span className="font-semibold text-lg tracking-wide">AIDO</span>
+        </div>
         <h2 className="text-center text-3xl font-extrabold text-[var(--color-text-main)]">
-          Sign in to your account
+          {isRegistering ? "Create your account" : "Sign in to your account"}
         </h2>
-        <p className="mt-2 text-center text-sm text-gray-600">
-          Or{' '}
-          <button onClick={() => navigate(ROUTES.HOME)} className="font-medium text-[var(--color-primary)] hover:text-blue-500">
-            return to home page
-          </button>
-        </p>
+        <p className="mt-2 text-center text-sm text-gray-600">Or</p>
+        <button
+          onClick={() => navigate(ROUTES.HOME)}
+          className="font-medium text-[var(--color-primary)] hover:text-blue-500"
+        >
+          return to home page
+        </button>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
@@ -82,6 +74,17 @@ const Login = () => {
               </div>
             )}
 
+            {isRegistering && (
+              <Input
+                label="Name"
+                id="name"
+                autoComplete="name"
+                required
+                minLength={2}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            )}
             <Input
               label="Email address"
               id="email"
@@ -90,7 +93,7 @@ const Login = () => {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@aido.com"
+              placeholder="you@example.com"
             />
 
             <Input
@@ -99,39 +102,36 @@ const Login = () => {
               type="password"
               autoComplete="current-password"
               required
+              minLength={isRegistering ? 10 : undefined}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="admin"
+              placeholder={
+                isRegistering ? "At least 10 characters" : "Your password"
+              }
             />
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center">
-                <input
-                  id="remember-me"
-                  name="remember-me"
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="h-4 w-4 text-[var(--color-primary)] focus:ring-[var(--color-primary)] border-gray-300 rounded cursor-pointer"
-                />
-                <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-900 cursor-pointer">
-                  Remember me
-                </label>
-              </div>
-
-              <div className="text-sm">
-                <a href="#" className="font-medium text-[var(--color-primary)] hover:text-blue-500">
-                  Forgot your password?
-                </a>
-              </div>
-            </div>
 
             <div>
               <Button type="submit" fullWidth disabled={isLoading}>
-                {isLoading ? 'Signing in...' : 'Sign in'}
+                {isLoading
+                  ? "Please wait..."
+                  : isRegistering
+                    ? "Create account"
+                    : "Sign in"}
               </Button>
             </div>
           </form>
+          <button
+            type="button"
+            onClick={() => {
+              setIsRegistering((current) => !current);
+              setError("");
+            }}
+            className="mt-5 w-full text-sm text-[var(--color-primary)] hover:underline"
+          >
+            {isRegistering
+              ? "Already have an account? Sign in"
+              : "New to AIDO? Create an account"}
+          </button>
         </Card>
       </div>
     </div>

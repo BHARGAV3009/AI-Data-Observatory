@@ -1,36 +1,37 @@
-import { createContext, useContext, useState } from 'react';
-
-const AuthContext = createContext(null);
+import { useEffect, useState } from 'react';
+import { AuthContext } from './auth-context';
+import { api } from '../services/api';
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('jwt_token') || null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const login = (userData, jwtToken) => {
-    setUser(userData);
-    setToken(jwtToken);
-    localStorage.setItem('jwt_token', jwtToken);
+  useEffect(() => {
+    api.get('/auth/me')
+      .then(({ user: currentUser }) => setUser(currentUser))
+      .catch(() => setUser(null))
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  const login = async (credentials) => {
+    const { user: signedInUser } = await api.post('/auth/login', credentials);
+    setUser(signedInUser);
   };
 
-  const logout = () => {
+  const register = async (account) => {
+    const { user: newUser } = await api.post('/auth/register', account);
+    setUser(newUser);
+  };
+
+  const updateProfile = async (profile) => {
+    const { user: updatedUser } = await api.patch('/auth/me', profile);
+    setUser(updatedUser);
+  };
+
+  const logout = async () => {
+    try { await api.post('/auth/logout', {}); } catch { /* Local logout still clears app state. */ }
     setUser(null);
-    setToken(null);
-    localStorage.removeItem('jwt_token');
   };
 
-  const isAuthenticated = !!token;
-
-  return (
-    <AuthContext.Provider value={{ user, token, isAuthenticated, login, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
-};
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
+  return <AuthContext.Provider value={{ user, isLoading, login, register, updateProfile, logout }}>{children}</AuthContext.Provider>;
 };

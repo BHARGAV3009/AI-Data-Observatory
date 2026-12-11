@@ -1,0 +1,28 @@
+# Secrets & environment files (keeps .env.example safe)
+.env
+.env.local
+.env.*.local
+client/.env
+client/.env.local
+server/.env
+server/.env.local
+
+# Dependencies & builds
+node_modules/
+client/node_modules/
+server/node_modules/
+dist/
+client/dist/
+build/
+.vite/
+
+# Python & temp files
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+tmp/
+uploads/
+*.log
+.DS_Store
+.vscode/

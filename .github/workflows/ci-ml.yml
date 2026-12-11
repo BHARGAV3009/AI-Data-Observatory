@@ -1,0 +1,35 @@
+name: AIDO-ML checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            AIDO-ML/requirements.txt
+            AIDO-ML/service-requirements.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install -r AIDO-ML/requirements.txt
+          python -m pip install -r AIDO-ML/service-requirements.txt
+      - name: Run model and inference checks
+        working-directory: AIDO-ML
+        run: |
+          python -m tests.test_stage1
+          python -m tests.test_stage2
+          python -m tests.test_summarize
+          python -m tests.test_preprocess_data
+          python -m tests.test_evaluation
+          python -m unittest tests.test_inference
+          python -m compileall -q src service tests train_model.py train_isolation_forest.py prepare_dataset.py scripts
